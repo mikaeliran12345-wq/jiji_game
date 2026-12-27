@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JiJi Game</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  background:#10121c;
+  color:white;
+  font-family:Tahoma,sans-serif;
+  text-align:center;
+  padding:24px 12px;
+}
+h1{color:#b48cff}
+.score{
+  background:#202335;
+  padding:18px;
+  border-radius:18px;
+  margin:25px auto;
+  max-width:350px;
+}
+.board{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  max-width:450px;
+  margin:30px auto;
+}
+button{cursor:pointer;color:white}
+.box{
+  aspect-ratio:1;
+  background:linear-gradient(145deg,#7044dc,#432398);
+  border:2px solid #a68aff;
+  border-radius:15px;
+  font-size:30px;
+}
+.box:disabled{opacity:1}
+.box.open{
+  background:#24283b;
+  border-color:#4b5068;
+}
+#restart{
+  border:0;
+  background:#7952e8;
+  border-radius:14px;
+  padding:14px 28px;
+  font-size:16px;
+  margin-top:20px;
+}
+#message{min-height:30px}
+</style>
+</head>
+<body>
+<h1>🎮 JiJi Game</h1>
+<div class="score">
+  امتیاز کل: <b id="score">۰</b>
+</div>
+<p id="message">یک خونه رو انتخاب کن</p>
+<div class="board" id="board"></div>
+<button id="restart">🔄 دور جدید</button>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+let score=0;
+const board=document.getElementById("board");
+const message=document.getElementById("message");
+
+function updateScore(){
+  document.getElementById("score").textContent=
+    score.toLocaleString("fa-IR");
+}
+
+function start(){
+  const bad=Math.floor(Math.random()*4);
+  const boxes=Array.from({length:4},
+    (_,i)=>i===bad?"💩":"⭐");
+  let found=0;
+  board.innerHTML="";
+  message.textContent="یک خونه رو انتخاب کن";
+
+  boxes.forEach((value,i)=>{
+    const b=document.createElement("button");
+    b.className="box";
+    b.textContent="؟";
+
+    b.onclick=()=>{
+      b.disabled=true;
+      b.classList.add("open");
+      b.textContent=value;
+
+      if(value==="💩"){
+        message.textContent="دور تموم شد!";
+        [...board.children].forEach((el,j)=>{
+          el.disabled=true;
+          el.textContent=boxes[j];
+          el.classList.add("open");
+        });
+      }else{
+        score+=10;
+        found++;
+        updateScore();
+        message.textContent="آفرین! ۱۰ امتیاز گرفتی";
+        if(found===3){
+          message.textContent="هر سه ستاره رو پیدا کردی!";
+          [...board.children].forEach(
+            el=>el.disabled=true);
+        }
+      }
+    };
+    board.appendChild(b);
+  });
+}
+
+document.getElementById("restart").onclick=start;
+updateScore();
+start();
+</script>
+</body>
+</html>
